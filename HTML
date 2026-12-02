@@ -1,0 +1,1124 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ElectroSim PRO</title>
+
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: radial-gradient(circle at center, #1b2735 0%, #090a0f 100%);
+    color: #e0e0e0;
+}
+
+header {
+    text-align: center;
+    padding: 25px;
+    background: rgba(255,255,255,0.04);
+    border-bottom: 1px solid rgba(255,255,255,0.12);
+    backdrop-filter: blur(10px);
+}
+
+header h1 {
+    margin: 0;
+    color: white;
+    font-size: 30px;
+    font-weight: 300;
+    letter-spacing: 2px;
+}
+
+header p {
+    color: #aabbd3;
+}
+
+.container {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 20px;
+    padding: 20px;
+}
+
+.panel {
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(10px);
+    padding: 25px;
+    border-radius: 18px;
+    margin-bottom: 18px;
+    border: 1px solid rgba(255,255,255,0.1);
+    box-shadow: 0 15px 40px rgba(0,0,0,0.35);
+}
+
+h2 {
+    color: #00c6ff;
+    font-size: 19px;
+    font-weight: 400;
+    margin-top: 0;
+}
+
+label {
+    display: block;
+    margin: 12px 0 5px;
+}
+
+small {
+    color: #aabbd3;
+}
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(0,0,0,0.3);
+    color: white;
+    font-size: 14px;
+    outline: none;
+}
+
+textarea {
+    resize: vertical;
+    font-family: monospace;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: #00c6ff;
+    box-shadow: 0 0 8px rgba(0,198,255,0.2);
+}
+
+button {
+    width: 100%;
+    padding: 15px;
+    margin-top: 15px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(45deg, #0072ff, #00c6ff);
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(0,114,255,0.5);
+}
+
+.secondary {
+    background: linear-gradient(45deg, #ff4b2b, #ff416c);
+}
+
+.results {
+    white-space: pre-wrap;
+    font-family: Consolas, monospace;
+    font-size: 13px;
+    line-height: 1.7;
+    max-height: 500px;
+    overflow: auto;
+    color: #e2e8f0;
+}
+
+#graph {
+    width: 100%;
+    height: 650px;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.legend {
+    color: #cbd5e1;
+    font-size: 13px;
+    line-height: 2;
+}
+
+@media(max-width: 1000px) {
+    .container {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media(max-width: 600px) {
+    .container {
+        padding: 10px;
+    }
+
+    .panel {
+        padding: 16px;
+    }
+
+    #graph {
+        height: 480px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>⚡ ElectroSim PRO</h1>
+    <p>Simulador de cargas eléctricas, fuerzas y campo eléctrico</p>
+</header>
+
+<div class="container">
+
+    <div>
+
+        <div class="panel">
+            <h2>Configuración</h2>
+
+            <label>Dimensión de simulación</label>
+            <select id="dimension" onchange="changeDimension()">
+                <option value="2D">Dos dimensiones (2D)</option>
+                <option value="1D">Una dimensión (1D)</option>
+            </select>
+
+            <label>Cargas eléctricas</label>
+            <small>Formato: q,x,y (2D) o q,x (1D)</small>
+
+            <textarea id="charges" rows="6"
+                placeholder="Ejemplo:&#10;5,0,0&#10;-3,2,0&#10;4,0,3"></textarea>
+
+            <small>Carga en μC y posición en metros.</small>
+
+            <label>Carga que se analizará</label>
+            <input type="number" id="target" min="1"
+                placeholder="Número de carga">
+
+            <label>Puntos para calcular el campo</label>
+            <small>Formato: x,y (2D) o x (1D)</small>
+
+            <textarea id="points" rows="5"
+                placeholder="Ejemplo:&#10;1,1&#10;3,1&#10;1,3"></textarea>
+
+            <button onclick="calculate()">CALCULAR</button>
+            <button class="secondary" onclick="clearAll()">LIMPIAR</button>
+        </div>
+
+        <div class="panel">
+            <h2>Resultados</h2>
+            <div id="results" class="results">Esperando datos...</div>
+        </div>
+
+    </div>
+
+    <div>
+
+        <div class="panel">
+            <h2>Visualización del campo vectorial</h2>
+
+            <label>Modo de visualización</label>
+            <select id="graphMode" onchange="drawGraph()">
+                <option value="all">Vista completa</option>
+                <option value="charges">Cargas y puntos</option>
+                <option value="forces">Fuerzas eléctricas</option>
+                <option value="field">Campo eléctrico</option>
+            </select>
+
+            <div id="graph"></div>
+
+            <div class="legend">
+                🔴 Carga positiva &nbsp; 🔵 Carga negativa<br>
+                🟠 Fuerzas individuales &nbsp; 🟣 Fuerza neta<br>
+                🟢 Campo eléctrico
+            </div>
+        </div>
+
+        <div class="panel">
+            <h2>Modelo físico</h2>
+
+            <p>Ley de Coulomb:</p>
+            <p>F = k |q₁ q₂| / r²</p>
+
+            <p>Campo eléctrico:</p>
+            <p>E = k |q| / r²</p>
+
+            <p>Constante de Coulomb:</p>
+            <p>k = 8.99 × 10⁹ N·m²/C²</p>
+        </div>
+
+    </div>
+</div>
+
+<script>
+
+const K = 8.99e9;
+
+let lastData = null;
+
+// CONFIGURACIÓN DE LA GRÁFICA
+
+const PLOT_LAYOUT = {
+
+    paper_bgcolor: "rgba(0,0,0,0)",
+    plot_bgcolor: "rgba(5,10,20,0.65)",
+
+    font: {
+        color: "#e0e7ff",
+        family: "Segoe UI, Arial"
+    },
+
+    margin: {
+        l: 55,
+        r: 25,
+        t: 45,
+        b: 65
+    },
+
+    xaxis: {
+        title: "X (m)",
+        gridcolor: "rgba(148,163,184,0.16)",
+        zerolinecolor: "#64748b",
+        color: "#cbd5e1",
+        showspikes: true
+    },
+
+    yaxis: {
+        title: "Y (m)",
+        gridcolor: "rgba(148,163,184,0.16)",
+        zerolinecolor: "#64748b",
+        color: "#cbd5e1",
+        scaleanchor: "x",
+        scaleratio: 1,
+        showspikes: true
+    },
+
+    showlegend: true,
+
+    legend: {
+        orientation: "h",
+        y: -0.18,
+        font: {
+            color: "#e2e8f0"
+        }
+    },
+
+    hovermode: "closest"
+};
+
+
+// CAMBIAR DIMENSIÓN
+
+function changeDimension() {
+
+    document.getElementById("charges").value = "";
+    document.getElementById("points").value = "";
+    document.getElementById("target").value = "";
+
+    document.getElementById("results").textContent =
+        "Ingresa los datos y presiona CALCULAR.";
+
+    lastData = null;
+
+    drawEmpty();
+}
+
+
+// LEER CARGAS
+
+function readCharges() {
+
+    const dimension = document.getElementById("dimension").value;
+
+    const content = document.getElementById("charges").value.trim();
+
+    if (!content) {
+        throw new Error("Debes ingresar las cargas eléctricas.");
+    }
+
+    const lines = content.split("\n");
+
+    const charges = lines.map(line => {
+
+        const values = line.split(",").map(v => v.trim());
+
+        if (values.some(v => v === "" || !Number.isFinite(Number(v)))) {
+            throw new Error("Las cargas deben contener números válidos.");
+        }
+
+        const numbers = values.map(Number);
+
+        if (dimension === "2D" && numbers.length !== 3) {
+            throw new Error("En 2D usa el formato: carga,x,y");
+        }
+
+        if (dimension === "1D" && numbers.length !== 2) {
+            throw new Error("En 1D usa el formato: carga,x");
+        }
+
+        if (numbers[0] === 0) {
+            throw new Error("Las cargas eléctricas no pueden ser cero.");
+        }
+
+        return {
+            q: numbers[0] * 1e-6,
+            x: numbers[1],
+            y: dimension === "2D" ? numbers[2] : 0
+        };
+
+    });
+
+    const minimum = dimension === "2D" ? 3 : 2;
+
+    if (charges.length < minimum) {
+        throw new Error(
+            `Necesitas al menos ${minimum} cargas para esta simulación.`
+        );
+    }
+
+    for (let i = 0; i < charges.length; i++) {
+
+        for (let j = i + 1; j < charges.length; j++) {
+
+            if (
+                charges[i].x === charges[j].x &&
+                charges[i].y === charges[j].y
+            ) {
+                throw new Error("Hay dos cargas en la misma posición.");
+            }
+        }
+    }
+
+    return charges;
+}
+
+
+// LEER PUNTOS
+
+function readPoints() {
+
+    const dimension = document.getElementById("dimension").value;
+
+    const content = document.getElementById("points").value.trim();
+
+    if (!content) {
+        throw new Error("Debes ingresar los puntos de evaluación.");
+    }
+
+    const lines = content.split("\n");
+
+    const points = lines.map(line => {
+
+        const values = line.split(",").map(v => v.trim());
+
+        if (values.some(v => v === "" || !Number.isFinite(Number(v)))) {
+            throw new Error("Los puntos deben contener números válidos.");
+        }
+
+        const numbers = values.map(Number);
+
+        if (dimension === "2D" && numbers.length !== 2) {
+            throw new Error("En 2D los puntos deben tener el formato x,y.");
+        }
+
+        if (dimension === "1D" && numbers.length !== 1) {
+            throw new Error("En 1D los puntos deben tener el formato x.");
+        }
+
+        return {
+            x: numbers[0],
+            y: dimension === "2D" ? numbers[1] : 0
+        };
+
+    });
+
+    if (points.length < 3) {
+        throw new Error("Debes ingresar al menos tres puntos.");
+    }
+
+    return points;
+}
+
+
+// LEY DE COULOMB
+
+function force(target, source) {
+
+    const dx = target.x - source.x;
+    const dy = target.y - source.y;
+
+    const r = Math.hypot(dx, dy);
+
+    if (r === 0) {
+        throw new Error("No se puede calcular una fuerza en la misma posición.");
+    }
+
+    return {
+        x: K * target.q * source.q * dx / Math.pow(r, 3),
+        y: K * target.q * source.q * dy / Math.pow(r, 3),
+        r: r
+    };
+}
+
+
+// CAMPO ELÉCTRICO
+
+function field(point, charges) {
+
+    let ex = 0;
+    let ey = 0;
+
+    charges.forEach(charge => {
+
+        const dx = point.x - charge.x;
+        const dy = point.y - charge.y;
+
+        const r = Math.hypot(dx, dy);
+
+        if (r === 0) {
+            throw new Error("Un punto coincide con una carga.");
+        }
+
+        ex += K * charge.q * dx / Math.pow(r, 3);
+        ey += K * charge.q * dy / Math.pow(r, 3);
+
+    });
+
+    return {
+        x: ex,
+        y: ey
+    };
+}
+
+
+// MAGNITUD
+
+function magnitude(x, y) {
+    return Math.hypot(x, y);
+}
+
+
+// ÁNGULO
+
+function angle(x, y) {
+    return (Math.atan2(y, x) * 180 / Math.PI + 360) % 360;
+}
+
+
+// REALIZAR CÁLCULOS
+
+function calculate() {
+
+    try {
+
+        const dimension = document.getElementById("dimension").value;
+
+        const charges = readCharges();
+        const points = readPoints();
+
+        const targetNumber = Number(
+            document.getElementById("target").value
+        );
+
+        if (
+            !Number.isInteger(targetNumber) ||
+            targetNumber < 1 ||
+            targetNumber > charges.length
+        ) {
+            throw new Error("Número de carga objetivo inválido.");
+        }
+
+        const target = charges[targetNumber - 1];
+
+        let fxTotal = 0;
+        let fyTotal = 0;
+
+        let result = "========== ELECTROSIM PRO ==========\n\n";
+
+        result += "CARGAS REGISTRADAS\n";
+
+        charges.forEach((q, i) => {
+
+            result +=
+                `Q${i + 1}: ${q.q / 1e-6} μC | ` +
+                `X=${q.x} m | Y=${q.y} m\n`;
+
+        });
+
+        result += "\n========== FUERZAS ==========\n";
+
+        const forces = [];
+
+        charges.forEach((source, i) => {
+
+            if (i === targetNumber - 1) return;
+
+            const f = force(target, source);
+
+            fxTotal += f.x;
+            fyTotal += f.y;
+
+            forces.push({
+                ...f,
+                sourceIndex: i
+            });
+
+            result += `\nFuerza de Q${i + 1} sobre Q${targetNumber}\n`;
+            result += `Distancia: ${f.r.toFixed(5)} m\n`;
+            result += `Fx: ${f.x.toExponential(5)} N\n`;
+            result += `Fy: ${f.y.toExponential(5)} N\n`;
+            result += `Magnitud: ${magnitude(f.x, f.y).toExponential(5)} N\n`;
+            result += `Dirección: ${angle(f.x, f.y).toFixed(2)}°\n`;
+
+        });
+
+        result += "\n========== FUERZA NETA ==========\n";
+
+        result += `Fx: ${fxTotal.toExponential(5)} N\n`;
+        result += `Fy: ${fyTotal.toExponential(5)} N\n`;
+
+        result +=
+            `Magnitud: ${magnitude(fxTotal, fyTotal).toExponential(5)} N\n`;
+
+        if (magnitude(fxTotal, fyTotal) > 0) {
+            result += `Dirección: ${angle(fxTotal, fyTotal).toFixed(2)}°\n`;
+        } else {
+            result += "Dirección: no definida (fuerza cero)\n";
+        }
+
+        if (dimension === "1D") {
+
+            result +=
+                `Sentido: ${
+                    fxTotal > 0 ? "Derecha" :
+                    fxTotal < 0 ? "Izquierda" : "Equilibrio"
+                }\n`;
+        }
+
+        result += "\n========== CAMPO ELÉCTRICO ==========\n";
+
+        const fields = [];
+
+        points.forEach((point, i) => {
+
+            charges.forEach(charge => {
+
+                if (
+                    point.x === charge.x &&
+                    point.y === charge.y
+                ) {
+                    throw new Error(`Punto P${i + 1} coincide con una carga.`);
+                }
+
+            });
+
+            const e = field(point, charges);
+
+            fields.push(e);
+
+            result += `\nPunto P${i + 1}: (${point.x},${point.y})\n`;
+            result += `Ex: ${e.x.toExponential(5)} N/C\n`;
+            result += `Ey: ${e.y.toExponential(5)} N/C\n`;
+            result += `Magnitud: ${magnitude(e.x, e.y).toExponential(5)} N/C\n`;
+            result += `Dirección: ${angle(e.x, e.y).toFixed(2)}°\n`;
+
+        });
+
+        document.getElementById("results").textContent = result;
+
+        lastData = {
+            charges,
+            points,
+            forces,
+            fields,
+            target,
+            fxTotal,
+            fyTotal,
+            dimension
+        };
+
+        drawGraph();
+
+    } catch (error) {
+
+        alert("Error: " + error.message);
+
+    }
+}
+
+
+// DIBUJAR GRÁFICA
+
+function drawGraph() {
+
+    if (!lastData) {
+        drawEmpty();
+        return;
+    }
+
+    const {
+        charges,
+        points,
+        fields,
+        target,
+        forces,
+        fxTotal,
+        fyTotal
+    } = lastData;
+
+    const mode = document.getElementById("graphMode").value;
+
+    const traces = [];
+    const annotations = [];
+
+    const allX = [
+        ...charges.map(q => q.x),
+        ...points.map(p => p.x)
+    ];
+
+    const allY = [
+        ...charges.map(q => q.y),
+        ...points.map(p => p.y)
+    ];
+
+    const span = Math.max(
+        Math.max(...allX) - Math.min(...allX),
+        Math.max(...allY) - Math.min(...allY),
+        2
+    );
+
+    const vectorLength = span * 0.15;
+
+
+    // CARGAS Y PUNTOS
+
+    if (mode === "all" || mode === "charges") {
+
+        const positive = charges.filter(q => q.q > 0);
+        const negative = charges.filter(q => q.q < 0);
+
+        if (positive.length) {
+
+            traces.push({
+                x: positive.map(q => q.x),
+                y: positive.map(q => q.y),
+
+                text: positive.map(q =>
+                    `+${(q.q / 1e-6).toFixed(2)} μC`
+                ),
+
+                textposition: "top center",
+                textfont: {
+                    color: "#f8fafc",
+                    size: 12
+                },
+
+                name: "Cargas positivas",
+                mode: "markers+text",
+                type: "scatter",
+
+                hovertemplate:
+                    "%{text}<br>(%{x}, %{y})<extra></extra>",
+
+                marker: {
+                    size: 22,
+                    color: "#ff3b4e",
+                    line: {
+                        color: "#ffd1d6",
+                        width: 2
+                    },
+                    symbol: "circle"
+                }
+            });
+
+        }
+
+        if (negative.length) {
+
+            traces.push({
+                x: negative.map(q => q.x),
+                y: negative.map(q => q.y),
+
+                text: negative.map(q =>
+                    `${(q.q / 1e-6).toFixed(2)} μC`
+                ),
+
+                textposition: "bottom center",
+                textfont: {
+                    color: "#f8fafc",
+                    size: 12
+                },
+
+                name: "Cargas negativas",
+                mode: "markers+text",
+                type: "scatter",
+
+                hovertemplate:
+                    "%{text}<br>(%{x}, %{y})<extra></extra>",
+
+                marker: {
+                    size: 22,
+                    color: "#2878ff",
+                    line: {
+                        color: "#c6ddff",
+                        width: 2
+                    },
+                    symbol: "circle"
+                }
+            });
+
+        }
+
+        // RESALTAR CARGA OBJETIVO
+
+        traces.push({
+            x: [target.x],
+            y: [target.y],
+
+            mode: "markers",
+            type: "scatter",
+            name: "Carga objetivo",
+
+            hoverinfo: "skip",
+
+		marker: {
+			size: 16,
+			color: "#c084fc",
+			line: {
+				color: "#c084fc",
+				width: 3
+			},
+			symbol: "circle-open"
+		}
+        });
+
+        // PUNTOS DE EVALUACIÓN
+
+        traces.push({
+            x: points.map(p => p.x),
+            y: points.map(p => p.y),
+
+            text: points.map((p, i) => `P${i + 1}`),
+
+            textposition: "top right",
+
+            mode: "markers+text",
+            type: "scatter",
+
+            name: "Puntos de evaluación",
+
+            marker: {
+                size: 10,
+                color: "#22c55e",
+                line: {
+                    color: "#dcfce7",
+                    width: 1.5
+                }
+            },
+
+            textfont: {
+                color: "#86efac",
+                size: 13
+            },
+
+            hovertemplate:
+                "%{text}<br>(%{x}, %{y})<extra></extra>"
+        });
+
+    }
+
+
+    // FUNCIÓN PARA CREAR FLECHAS
+
+    function addArrow(x, y, vx, vy, color, width, length, offset = 0) {
+
+        const mag = Math.hypot(vx, vy);
+
+        if (!mag) return;
+
+        const ux = vx / mag;
+        const uy = vy / mag;
+
+        // Desplazamiento perpendicular solo para separar visualmente
+        const startX = x - uy * offset;
+        const startY = y + ux * offset;
+
+        const dx = ux * length;
+        const dy = uy * length;
+
+        // Línea punteada que conecta el origen real con el visual
+        if (offset !== 0) {
+
+            traces.push({
+                x: [x, startX],
+                y: [y, startY],
+
+                mode: "lines",
+                type: "scatter",
+
+                showlegend: false,
+                hoverinfo: "skip",
+
+                line: {
+                    color: color,
+                    width: 1,
+                    dash: "dot"
+                }
+            });
+
+        }
+
+        annotations.push({
+
+            x: startX + dx,
+            y: startY + dy,
+
+            ax: startX,
+            ay: startY,
+
+            xref: "x",
+            yref: "y",
+
+            axref: "x",
+            ayref: "y",
+
+            text: "",
+            showarrow: true,
+
+            arrowhead: 3,
+            arrowsize: 1.4,
+
+            arrowwidth: width,
+            arrowcolor: color,
+
+            standoff: 2
+        });
+
+    }
+
+
+    // FUERZAS INDIVIDUALES Y FUERZA NETA
+
+    if (mode === "all" || mode === "forces") {
+
+        const magnitudes = forces.map(f =>
+            magnitude(f.x, f.y)
+        );
+
+        const netMagnitude = magnitude(fxTotal, fyTotal);
+
+        const maxForce = Math.max(
+            ...magnitudes,
+            netMagnitude,
+            1e-30
+        );
+
+        forces.forEach((f, i) => {
+
+            const mag = magnitudes[i];
+
+            // Separación visual entre vectores que comparten origen
+            const offset =
+                (i - (forces.length - 1) / 2) * span * 0.035;
+
+            const length =
+                vectorLength * Math.sqrt(mag / maxForce);
+
+            addArrow(
+                target.x,
+                target.y,
+                f.x,
+                f.y,
+                "#ffad33",
+                3.5,
+                length,
+                offset
+            );
+
+        });
+
+        // FUERZA NETA: siempre nace de la posición real
+
+        addArrow(
+            target.x,
+            target.y,
+            fxTotal,
+            fyTotal,
+            "#c084fc",
+            6,
+            vectorLength * Math.sqrt(netMagnitude / maxForce)
+        );
+
+    }
+
+
+    // CAMPO ELÉCTRICO
+
+    if (mode === "all" || mode === "field") {
+
+        const fieldMagnitudes = fields.map(e =>
+            magnitude(e.x, e.y)
+        );
+
+        const maxField = Math.max(
+            ...fieldMagnitudes,
+            1e-30
+        );
+
+        fields.forEach((e, i) => {
+
+            const length =
+                vectorLength *
+                Math.sqrt(fieldMagnitudes[i] / maxField);
+
+            addArrow(
+                points[i].x,
+                points[i].y,
+                e.x,
+                e.y,
+                "#35df83",
+                3.5,
+                length
+            );
+
+        });
+
+    }
+
+
+    // CONFIGURACIÓN FINAL
+
+    const padding = Math.max(span * 0.35, 1.5);
+
+    const layout = {
+
+        ...PLOT_LAYOUT,
+
+        annotations: annotations,
+
+        xaxis: {
+            ...PLOT_LAYOUT.xaxis,
+
+            range: [
+                Math.min(...allX) - padding,
+                Math.max(...allX) + padding
+            ]
+        },
+
+        yaxis: {
+            ...PLOT_LAYOUT.yaxis,
+
+            range: [
+                Math.min(...allY) - padding,
+                Math.max(...allY) + padding
+            ]
+        },
+
+        title: {
+            text:
+                mode === "charges" ? "Distribución de cargas" :
+                mode === "forces" ? "Fuerzas eléctricas" :
+                mode === "field" ? "Campo eléctrico" :
+                "Distribución de cargas y vectores",
+
+            font: {
+                size: 16,
+                color: "#e2e8f0"
+            }
+        }
+
+    };
+
+    Plotly.react(
+        "graph",
+        traces,
+        layout,
+        {
+            responsive: true,
+            displaylogo: false,
+            scrollZoom: true
+        }
+    );
+
+}
+
+
+// GRÁFICA VACÍA
+
+function drawEmpty() {
+
+    const layout = {
+
+        ...PLOT_LAYOUT,
+
+        annotations: [{
+
+            text: "Esperando simulación...",
+
+            xref: "paper",
+            yref: "paper",
+
+            x: 0.5,
+            y: 0.5,
+
+            showarrow: false,
+
+            font: {
+                size: 20,
+                color: "#94a3b8"
+            }
+
+        }],
+
+        xaxis: {
+            ...PLOT_LAYOUT.xaxis,
+            visible: true,
+            range: [-5, 5]
+        },
+
+        yaxis: {
+            ...PLOT_LAYOUT.yaxis,
+            visible: true,
+            range: [-5, 5]
+        }
+
+    };
+
+    Plotly.react(
+        "graph",
+        [],
+        layout,
+        {
+            responsive: true,
+            displaylogo: false,
+            scrollZoom: true
+        }
+    );
+
+}
+
+
+// LIMPIAR
+
+function clearAll() {
+
+    document.getElementById("charges").value = "";
+    document.getElementById("points").value = "";
+    document.getElementById("target").value = "";
+
+    document.getElementById("results").textContent =
+        "Esperando datos...";
+
+    lastData = null;
+
+    drawEmpty();
+
+}
+
+
+// INICIAR GRÁFICA
+
+drawEmpty();
+
+</script>
+
+</body>
+</html>
