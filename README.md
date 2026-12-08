@@ -88,8 +88,9 @@ La constante de Coulomb utilizada es:
 ## 🔗 Enlaces del proyecto
 
 - **Simulador web:** [Abrir ElectroSim PRO](https://maualex1706-cell.github.io/Proyecto-final-simulador-de-cargas-el-ctricas/)
-- **Repositorio:** [Consultar código fuente](PEGAR_AQUI_EL_LINK_DEL_REPOSITORIO)
+- **Repositorio:** [Consultar código fuente](https://github.com/maualex1706-cell/Proyecto-final-simulador-de-cargas-el-ctricas)
 
 ## 📄 Documentación
 
 El proyecto cuenta con un reporte técnico que incluye introducción, marco teórico, análisis y diseño del sistema, implementación, manual de usuario, pruebas de validación, resultados y conclusiones.
+(Se entregó vía classroom)
