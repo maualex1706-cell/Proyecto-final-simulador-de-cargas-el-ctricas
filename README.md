@@ -87,7 +87,7 @@ La constante de Coulomb utilizada es:
 
 ## 🔗 Enlaces del proyecto
 
-- **Simulador web:** [Abrir ElectroSim PRO](PEGAR_AQUI_EL_LINK_DE_GITHUB_PAGES)
+- **Simulador web:** [Abrir ElectroSim PRO](https://maualex1706-cell.github.io/Proyecto-final-simulador-de-cargas-el-ctricas/)
 - **Repositorio:** [Consultar código fuente](PEGAR_AQUI_EL_LINK_DEL_REPOSITORIO)
 
 ## 📄 Documentación
